@@ -62,14 +62,22 @@ android {
         applicationId = "com.androidharness.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 41
-        versionName = "4.1"
+        versionCode = 42
+        versionName = "4.2-perf"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "PLAY_DISTRIBUTION", (distributionChannel == "play").toString())
         if (hasNdk) {
             ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64") }
             externalNativeBuild {
-                cmake { arguments += listOf("-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DHARNESS_GPU_OUTPUT=${layout.buildDirectory.dir("generated/gpuNative").get().asFile}") }
+                cmake {
+                    arguments += listOf("-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DHARNESS_GPU_OUTPUT=${layout.buildDirectory.dir("generated/gpuNative").get().asFile}")
+                    // glslc ships inside the NDK but not on PATH; without this the
+                    // Vulkan backend's find_program(HOST_GLSLC ... REQUIRED) fails
+                    // and the whole native configure aborts.
+                    val ndkRoot = "${githubBuildProperties.getProperty("sdk.dir") ?: System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")}/ndk/$pinnedNdk"
+                    val glslc = File("$ndkRoot/shader-tools/linux-x86_64/glslc")
+                    if (glslc.isFile) arguments += "-DHOST_GLSLC=${glslc.absolutePath}"
+                }
             }
         }
         // Instrumented tests drive the real WebView (screenshots, history,
