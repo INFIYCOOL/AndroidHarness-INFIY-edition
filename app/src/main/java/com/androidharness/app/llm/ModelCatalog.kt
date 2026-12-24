@@ -1,5 +1,6 @@
 package com.androidharness.app.llm
 
+import com.androidharness.app.net.NetHttp
 import com.androidharness.app.agent.CustomReasoning
 import com.androidharness.app.llm.jsonArrayOrAbsent
 import kotlinx.coroutines.Dispatchers
@@ -77,7 +78,7 @@ object ModelCatalog {
     @Volatile var chatGptModels: (suspend (String) -> List<ModelEntry>)? = null
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val client = OkHttpClient.Builder()
+    private val client = NetHttp.base.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .build()

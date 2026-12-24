@@ -1,5 +1,6 @@
 package com.androidharness.app.llm
 
+import com.androidharness.app.net.NetHttp
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,7 +89,7 @@ object ModelsDev {
     )
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val client = OkHttpClient.Builder()
+    private val client = NetHttp.base.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()

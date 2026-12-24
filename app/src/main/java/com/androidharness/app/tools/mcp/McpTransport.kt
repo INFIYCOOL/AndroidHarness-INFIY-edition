@@ -1,5 +1,6 @@
 package com.androidharness.app.tools.mcp
 
+import com.androidharness.app.net.NetHttp
 import com.androidharness.app.tools.ToolFailure
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -387,7 +388,7 @@ private suspend fun executeCancellable(call: okhttp3.Call): okhttp3.Response =
     }
 
 /** Shared OkHttp client for remote MCP transports (tools can be slow: 5 min read). */
-internal fun mcpHttpClient(): OkHttpClient = OkHttpClient.Builder()
+internal fun mcpHttpClient(): OkHttpClient = NetHttp.base.newBuilder()
     .connectTimeout(5, TimeUnit.SECONDS)
     .readTimeout(5, TimeUnit.MINUTES)
     .callTimeout(0, TimeUnit.MILLISECONDS)

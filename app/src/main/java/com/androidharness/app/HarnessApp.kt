@@ -1,5 +1,6 @@
 package com.androidharness.app
 
+import com.androidharness.app.net.NetHttp
 import com.androidharness.app.automation.automationPolicy
 import android.app.Application
 import android.content.Context
@@ -241,7 +242,7 @@ class AppContainer(val appContext: Context) {
 
     val todoStore = TodoStore()
     val repoMap = com.androidharness.app.repomap.RepoMapCache()
-    private val fetchClient = OkHttpClient()
+    private val fetchClient = NetHttp.base
     val linuxEnv =
         com.androidharness.app.data.env.LinuxEnvironmentManager(appContext) { keys.githubToken() }
     val wirelessAdb = com.androidharness.app.data.env.adb.WirelessAdbManager(appContext)

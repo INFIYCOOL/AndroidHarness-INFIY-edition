@@ -1,5 +1,6 @@
 package com.androidharness.app.ui.settings
 
+import com.androidharness.app.net.NetHttp
 import com.androidharness.app.ui.common.localizedOption
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -152,7 +153,7 @@ internal fun TroubleshootingSection(container: AppContainer, onOpen: (SettingsPa
             scope.launch {
                 catalog = CatalogCheck.CHECKING
                 try {
-                    val client = OkHttpClient.Builder().callTimeout(20, TimeUnit.SECONDS).build()
+                    val client = NetHttp.base.newBuilder().callTimeout(20, TimeUnit.SECONDS).build()
                     val result = withTimeout(25_000) { ModelCatalog.listModels(provider,
                         provider.effectiveApiKey(container.providers.apiKey(provider.id)), client) }
                     catalog = when (result) {

@@ -1,0 +1,24 @@
+# Baseline profile: the classes ART should compile ahead of time at install.
+#
+# Without one, every cold start re-JITs the Application, the activity, the
+# Compose root and the Room/OkHttp setup, which is where first-frame jank on a
+# mid-range device comes from. Rules are class-level on purpose: they stay
+# valid across refactors of individual methods, and R8 drops entries that no
+# longer resolve.
+# App startup: Application, launcher activity, container graph.
+Lcom/androidharness/app/HarnessApp;
+Lcom/androidharness/app/AppContainer;
+Lcom/androidharness/app/MainActivity;
+# First screen: navigation host and the chat surface it lands on.
+Lcom/androidharness/app/ui/AppNavKt;
+Lcom/androidharness/app/ui/chat/ChatScreenKt;
+Lcom/androidharness/app/ui/chat/components/MessageComposerKt;
+# Session state and persistence touched before the first frame.
+Lcom/androidharness/app/data/SessionRepository;
+Lcom/androidharness/app/data/SettingsRepository;
+Lcom/androidharness/app/data/db/AppDatabase_Impl;
+# The turn loop and the provider/HTTP core used by the first request.
+Lcom/androidharness/app/agent/RunManager;
+Lcom/androidharness/app/agent/AgentEngine;
+Lcom/androidharness/app/llm/ProviderFactory;
+Lcom/androidharness/app/net/NetHttp;

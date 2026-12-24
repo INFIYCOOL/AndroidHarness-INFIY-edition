@@ -1,5 +1,6 @@
 package com.androidharness.app.github
 
+import com.androidharness.app.net.NetHttp
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,7 +34,7 @@ data class GitHubConnectionState(val login: String? = null, val oauth: Boolean =
 
 /** Direct GitHub requests: the device grant and refresh grant need only the public client ID. */
 class GitHubApi(
-    private val client: OkHttpClient = OkHttpClient.Builder().callTimeout(20, TimeUnit.SECONDS).build(),
+    private val client: OkHttpClient = NetHttp.base.newBuilder().callTimeout(20, TimeUnit.SECONDS).build(),
     private val authBase: String = "https://github.com",
     private val apiBase: String = "https://api.github.com",
 ) {

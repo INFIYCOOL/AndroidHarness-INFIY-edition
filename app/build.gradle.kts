@@ -211,6 +211,9 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.mlkit.text.recognition)
     implementation(libs.activity.compose)
+    // Installs the bundled baseline profile on API 28+ and keeps it current after
+    // an update, so the hot startup classes stay AOT-compiled.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.navigation.compose)

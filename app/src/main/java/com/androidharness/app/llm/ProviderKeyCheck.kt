@@ -1,5 +1,6 @@
 package com.androidharness.app.llm
 
+import com.androidharness.app.net.NetHttp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
@@ -32,7 +33,7 @@ object ProviderKeyCheck {
     internal const val MAX_OUTPUT_TOKENS = 16
     private const val PROMPT = "Say ok"
 
-    private val client = OkHttpClient.Builder()
+    private val client = NetHttp.base.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .writeTimeout(15, TimeUnit.SECONDS)
         .readTimeout(45, TimeUnit.SECONDS)

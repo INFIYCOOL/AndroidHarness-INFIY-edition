@@ -1,5 +1,6 @@
 package com.androidharness.app.data.env
 
+import com.androidharness.app.net.NetHttp
 import android.system.Os
 import com.androidharness.app.workspace.WorkspaceFs
 import kotlinx.coroutines.Dispatchers
@@ -325,7 +326,7 @@ class CodeGraphManager(
 
     // Release archives run to ~130 MB, so the read timeout is generous: the
     // call timeout is what bounds a genuinely stalled connection.
-    private val client = OkHttpClient.Builder()
+    private val client = NetHttp.base.newBuilder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(5, TimeUnit.MINUTES)
         .callTimeout(30, TimeUnit.MINUTES)
@@ -336,7 +337,7 @@ class CodeGraphManager(
      * row, so they get a timeout that stops a dead network from turning a
      * version check into a minute of spinning.
      */
-    private val lookupClient = OkHttpClient.Builder()
+    private val lookupClient = NetHttp.base.newBuilder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .callTimeout(20, TimeUnit.SECONDS)

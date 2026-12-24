@@ -1,5 +1,6 @@
 package com.androidharness.app.data.audio
 
+import com.androidharness.app.net.NetHttp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
@@ -16,7 +17,7 @@ object GroqWhisperClient {
 
     data class ValidationResult(val success: Boolean, val error: String? = null)
 
-    private val httpClient = OkHttpClient.Builder()
+    private val httpClient = NetHttp.base.newBuilder()
         .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
         .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
         .writeTimeout(60, java.util.concurrent.TimeUnit.SECONDS)

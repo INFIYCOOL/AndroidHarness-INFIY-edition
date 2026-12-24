@@ -1,5 +1,6 @@
 package com.androidharness.app.tools
 
+import com.androidharness.app.net.NetHttp
 import com.androidharness.app.llm.ProviderKeyCheck
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -15,7 +16,7 @@ import java.util.concurrent.TimeUnit
  * web_search sends, which means a key that passes here also works there.
  */
 object SearchKeyCheck {
-    private val client = OkHttpClient.Builder()
+    private val client = NetHttp.base.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .callTimeout(40, TimeUnit.SECONDS)

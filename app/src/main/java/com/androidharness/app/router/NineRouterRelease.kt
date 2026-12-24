@@ -1,5 +1,6 @@
 package com.androidharness.app.router
 
+import com.androidharness.app.net.NetHttp
 import kotlinx.serialization.json.*
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -24,7 +25,7 @@ internal object NineRouterRelease {
         return ap.size > bp.size
     }
     fun latest(): String {
-        val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build()
+        val http = NetHttp.base.newBuilder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build()
         return http.newCall(Request.Builder().url("https://registry.npmjs.org/9router/latest").build()).execute().use {
             check(it.isSuccessful) { "Could not check 9Router updates (HTTP ${it.code})." }
             validate(Json.parseToJsonElement(it.body!!.string()).jsonObject.getValue("version").jsonPrimitive.content)

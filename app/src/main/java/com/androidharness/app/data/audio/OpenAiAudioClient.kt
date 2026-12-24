@@ -1,5 +1,6 @@
 package com.androidharness.app.data.audio
 
+import com.androidharness.app.net.NetHttp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -38,7 +39,7 @@ object OpenAiAudioClient {
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
     private val wavMedia = "audio/wav".toMediaType()
 
-    private val httpClient = OkHttpClient.Builder()
+    private val httpClient = NetHttp.base.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(90, TimeUnit.SECONDS)
         .writeTimeout(90, TimeUnit.SECONDS)

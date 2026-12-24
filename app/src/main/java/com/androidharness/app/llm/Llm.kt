@@ -1,5 +1,6 @@
 package com.androidharness.app.llm
 
+import com.androidharness.app.net.NetHttp
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.core.ToolCallData
 import kotlinx.coroutines.Dispatchers
@@ -216,7 +217,7 @@ interface LlmProvider {
 object ProviderFactory {
     val json: Json = Json { ignoreUnknownKeys = true }
 
-    private val client = OkHttpClient.Builder()
+    private val client = NetHttp.base.newBuilder()
         // Network interceptor, not application interceptor: only here does the
         // request already carry Host, Content-Length, Content-Type, User-Agent and
         // Accept-Encoding, which is exactly where compatibility bugs live.

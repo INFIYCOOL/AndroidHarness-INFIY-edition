@@ -1,5 +1,6 @@
 package com.androidharness.app.chatgpt
 
+import com.androidharness.app.net.NetHttp
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.llm.*
 import kotlinx.coroutines.CancellationException
@@ -14,7 +15,7 @@ import java.util.concurrent.TimeUnit
 
 class ChatGptProvider(
     private val token: suspend (String, Boolean) -> String,
-    private val client: OkHttpClient = OkHttpClient.Builder().connectTimeout(30, TimeUnit.SECONDS)
+    private val client: OkHttpClient = NetHttp.base.newBuilder().connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(90, TimeUnit.SECONDS).callTimeout(10, TimeUnit.MINUTES).followRedirects(false).build(),
     private val modelEntry: (String, String) -> ModelEntry? = { _, _ -> null },
 ) : LlmProvider {

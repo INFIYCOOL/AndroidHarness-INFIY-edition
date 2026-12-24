@@ -1,5 +1,6 @@
 package com.androidharness.app.ui.chat
 
+import com.androidharness.app.net.NetHttp
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -47,7 +48,7 @@ internal object RemoteContentLoader {
     private const val PREVIEW_TTL_MS = 24 * 60 * 60 * 1000L
     private const val MAX_PREVIEWS = 64
 
-    private val client = OkHttpClient.Builder()
+    private val client = NetHttp.base.newBuilder()
         .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .build()

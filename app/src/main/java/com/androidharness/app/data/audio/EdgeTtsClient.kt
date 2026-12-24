@@ -1,5 +1,6 @@
 package com.androidharness.app.data.audio
 
+import com.androidharness.app.net.NetHttp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -97,7 +98,7 @@ object EdgeTtsClient {
      */
     const val MAX_INPUT_CHARS = 4_000
 
-    private val httpClient = OkHttpClient.Builder()
+    private val httpClient = NetHttp.base.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(0, TimeUnit.MILLISECONDS) // the WebSocket manages its own idle time
         .writeTimeout(30, TimeUnit.SECONDS)

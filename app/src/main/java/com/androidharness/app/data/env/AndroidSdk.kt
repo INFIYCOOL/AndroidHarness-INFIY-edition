@@ -1,5 +1,6 @@
 package com.androidharness.app.data.env
 
+import com.androidharness.app.net.NetHttp
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -44,7 +45,7 @@ internal object AndroidSdkRepository {
 internal class AndroidSdkInstaller(
     private val sdkRoot: File,
     private val workDir: File,
-    private val client: OkHttpClient = OkHttpClient.Builder()
+    private val client: OkHttpClient = NetHttp.base.newBuilder()
         .connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build(),
     private val baseUrl: String = AndroidSdkRepository.BASE_URL,
 ) {

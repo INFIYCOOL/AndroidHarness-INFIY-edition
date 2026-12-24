@@ -1,5 +1,6 @@
 package com.androidharness.app.telegram
 
+import com.androidharness.app.net.NetHttp
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
@@ -164,7 +165,7 @@ internal class TelegramBotClient(
 
     companion object {
         private const val MAX_RESPONSE_BYTES = 1024L * 1024
-        private val defaultClient = OkHttpClient.Builder()
+        private val defaultClient = NetHttp.base.newBuilder()
             .connectTimeout(15, TimeUnit.SECONDS).readTimeout(35, TimeUnit.SECONDS)
             .callTimeout(40, TimeUnit.SECONDS).followRedirects(false).followSslRedirects(false).build()
     }

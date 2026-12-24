@@ -1,5 +1,6 @@
 package com.androidharness.app.chatgpt
 
+import com.androidharness.app.net.NetHttp
 import com.androidharness.app.llm.ModelEntry
 import com.androidharness.app.llm.ProviderConfig
 import com.androidharness.app.llm.ProviderType
@@ -41,7 +42,7 @@ class ChatGptAccounts(
     private val write: (String) -> Unit,
     private val onConnected: suspend (ProviderConfig) -> Unit,
     private val onDisconnected: suspend (String) -> Unit = {},
-    private val http: OkHttpClient = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS)
+    private val http: OkHttpClient = NetHttp.base.newBuilder().connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS).callTimeout(45, TimeUnit.SECONDS).followRedirects(false).build(),
     private val browserDispatcher: CoroutineDispatcher = Dispatchers.Main,
     private val refreshOnStart: Boolean = true,

@@ -1,5 +1,6 @@
 package com.androidharness.app.local
 
+import com.androidharness.app.net.NetHttp
 import kotlinx.serialization.json.*
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -39,7 +40,7 @@ data class HubModel(
 }
 
 /** Searches public text-generation repositories that carry GGUF or safetensors weights. */
-class HuggingFaceSearch(private val client: OkHttpClient = OkHttpClient.Builder()
+class HuggingFaceSearch(private val client: OkHttpClient = NetHttp.base.newBuilder()
     .connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).callTimeout(30, TimeUnit.SECONDS).build()) {
 
     internal fun url(query: String, format: LocalModelFormat, sort: HubSort, limit: Int) =

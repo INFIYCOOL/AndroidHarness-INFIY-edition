@@ -1,5 +1,6 @@
 package com.androidharness.app.local
 
+import com.androidharness.app.net.NetHttp
 import kotlinx.serialization.json.*
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -8,7 +9,7 @@ import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 /** Public Hugging Face repositories/file pages, or direct HTTPS GGUF files. */
-class CustomModelResolver(private val client: OkHttpClient = OkHttpClient.Builder()
+class CustomModelResolver(private val client: OkHttpClient = NetHttp.base.newBuilder()
     .connectTimeout(20, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
     .callTimeout(45, TimeUnit.SECONDS).followSslRedirects(false).build()) {
     data class Link(val url: String, val repository: String? = null, val revision: String? = null, val file: String? = null)

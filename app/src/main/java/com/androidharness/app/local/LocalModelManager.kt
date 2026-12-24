@@ -1,5 +1,6 @@
 package com.androidharness.app.local
 
+import com.androidharness.app.net.NetHttp
 import android.app.ActivityManager
 import android.content.Context
 import android.net.Uri
@@ -126,7 +127,7 @@ class LocalModelManager(private val context: Context) {
     val status = _status.asStateFlow()
     private val _running = MutableStateFlow<String?>(null)
     val running = _running.asStateFlow()
-    private val client = OkHttpClient.Builder().connectTimeout(30, TimeUnit.SECONDS)
+    private val client = NetHttp.base.newBuilder().connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS).followSslRedirects(false).build()
 
     init {

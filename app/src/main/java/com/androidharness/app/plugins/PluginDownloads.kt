@@ -1,5 +1,6 @@
 package com.androidharness.app.plugins
 
+import com.androidharness.app.net.NetHttp
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.*
 import okhttp3.*
@@ -17,7 +18,7 @@ data class ResolvedPluginDownload(val origin: PluginOrigin, val revision: String
 
 /** Registry, archive and catalog APIs only: no npm lifecycle scripts, shell commands, or Git checkout hooks. */
 class PluginDownloads(
-    client: OkHttpClient = OkHttpClient(),
+    client: OkHttpClient = NetHttp.base,
     private val npmRegistry: String = "https://registry.npmjs.org",
     private val githubApi: String = "https://api.github.com",
     private val mcpRegistry: String = "https://registry.modelcontextprotocol.io",

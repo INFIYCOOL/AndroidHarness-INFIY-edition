@@ -1,5 +1,6 @@
 package com.androidharness.app.data.env
 
+import com.androidharness.app.net.NetHttp
 import android.content.Context
 import android.os.Build
 import android.system.Os
@@ -400,7 +401,7 @@ class LinuxEnvironmentManager(
             .onFailure { Log.e(TAG, "periodic deployed-copy verification failed", it) }
     }
 
-    private val client = packageHttpClient ?: OkHttpClient.Builder()
+    private val client = packageHttpClient ?: NetHttp.base.newBuilder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .build()

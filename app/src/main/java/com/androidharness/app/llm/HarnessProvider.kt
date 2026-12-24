@@ -1,5 +1,6 @@
 package com.androidharness.app.llm
 
+import com.androidharness.app.net.NetHttp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -105,7 +106,7 @@ object HarnessProvider {
     private fun realKey(apiKey: String?): String? =
         apiKey?.takeIf { it.isNotBlank() && it != KEYLESS }
 
-    private val probeClient = OkHttpClient.Builder()
+    private val probeClient = NetHttp.base.newBuilder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
         .readTimeout(90, TimeUnit.SECONDS)
@@ -186,7 +187,7 @@ object HarnessProvider {
         return builder.build()
     }
 
-    private val client = OkHttpClient.Builder()
+    private val client = NetHttp.base.newBuilder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
         .readTimeout(0, TimeUnit.MILLISECONDS)
@@ -194,14 +195,14 @@ object HarnessProvider {
         .build()
 
     /** Keyed variant: same timeouts, but the Authorization header survives. */
-    private val keyedClient = OkHttpClient.Builder()
+    private val keyedClient = NetHttp.base.newBuilder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
         .readTimeout(0, TimeUnit.MILLISECONDS)
         .build()
 
     /** Anonymous community upstreams: our sentinel bearer must never ride out. */
-    private val poolClient = OkHttpClient.Builder()
+    private val poolClient = NetHttp.base.newBuilder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
         .readTimeout(0, TimeUnit.MILLISECONDS)

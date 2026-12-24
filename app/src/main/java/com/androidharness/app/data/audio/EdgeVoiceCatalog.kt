@@ -1,5 +1,6 @@
 package com.androidharness.app.data.audio
 
+import com.androidharness.app.net.NetHttp
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -56,7 +57,7 @@ class EdgeVoiceCatalog(
     private val json = Json { ignoreUnknownKeys = true }
     private val serializer = ListSerializer(EdgeVoice.serializer())
 
-    private val httpClient = OkHttpClient.Builder()
+    private val httpClient = NetHttp.base.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()

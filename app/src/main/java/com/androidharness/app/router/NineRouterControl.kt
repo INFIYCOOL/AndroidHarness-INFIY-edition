@@ -1,5 +1,6 @@
 package com.androidharness.app.router
 
+import com.androidharness.app.net.NetHttp
 import kotlinx.serialization.json.*
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -13,7 +14,7 @@ import java.util.concurrent.TimeUnit
 
 /** Uses the same private local credentials and JSON protocol as 9Router's terminal UI. */
 internal class NineRouterControl(private val data: File) {
-    private val http = OkHttpClient.Builder().connectTimeout(5, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
+    private val http = NetHttp.base.newBuilder().connectTimeout(5, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
         .followRedirects(false).followSslRedirects(false).build()
     private fun token(): String {
         fun persisted(file: File, create: () -> String): String {

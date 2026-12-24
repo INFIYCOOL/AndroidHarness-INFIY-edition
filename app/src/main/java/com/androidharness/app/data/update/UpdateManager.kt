@@ -1,5 +1,6 @@
 package com.androidharness.app.data.update
 
+import com.androidharness.app.net.NetHttp
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -38,7 +39,7 @@ import java.util.concurrent.TimeUnit
 class UpdateManager(
     private val context: Context,
     private val access: com.androidharness.app.data.env.DeviceAccessManager,
-    private val client: OkHttpClient = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build(),
+    private val client: OkHttpClient = NetHttp.base.newBuilder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build(),
 ) {
 
     enum class Phase { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, DOWNLOADING, INSTALLING, DONE, ERROR }
