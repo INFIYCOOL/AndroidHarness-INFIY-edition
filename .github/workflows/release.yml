@@ -1,0 +1,127 @@
+name: Release APK
+
+# Builds the signed release APK on GitHub's runners (4 cores, 16 GB, 14 GB free
+# disk) instead of on a phone or a stripped sandbox, then publishes it when the
+# ref is a tag. Everything the local build needs is installed here explicitly.
+
+on:
+  push:
+    branches: [perf/no-lag-network, main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: 'Gradle variant to assemble'
+        required: false
+        default: ':app:assembleRelease'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GRADLE_OPTS: >-
+        -Dorg.gradle.daemon=false
+        -Dorg.gradle.parallel=true
+        -Dorg.gradle.caching=true
+        -Dorg.gradle.configureondemand=false
+        -Dkotlin.incremental=true
+    steps:
+      - name: Show runner resources
+        run: |
+          nproc; free -g | head -2; df -h / | tail -1
+          java -version || true
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Free disk space
+        # The four-ABI native build plus AGP intermediates get close to the
+        # default image's free space, so the preinstalled toolchains we do not
+        # use are removed first.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk \
+            /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost \
+            "$AGENT_TOOLSDIRECTORY" 2>/dev/null || true
+          df -h / | tail -1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-37.0" \
+            "build-tools;37.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+          gradle-home-cache-cleanup: true
+
+      - name: Assemble
+        run: |
+          chmod +x gradlew
+          ./gradlew ${{ inputs.variant || ':app:assembleRelease' }} \
+            --stacktrace --warning-mode=summary
+
+      - name: Verify the APK
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/release/app-release.apk
+          ls -l "$APK"
+          BT="$ANDROID_HOME/build-tools/37.0.0"
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package:|application-label:|native-code:"
+          "$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate SHA-256|V2 Signer"
+          sha256sum "$APK"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AndroidHarness-${{ github.ref_name }}-release
+          path: app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload R8 mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: mapping-${{ github.ref_name }}
+          path: app/build/outputs/mapping/release/mapping.txt
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Android Harness INFIY Edition ${{ github.ref_name }}
+          files: app/build/outputs/apk/release/app-release.apk
+          fail_on_unmatched_files: true
+          body: |
+            Built by GitHub Actions on `${{ github.sha }}`.
+
+            Install over any earlier INFIY build — same package, same signing key,
+            higher version code. Uninstall a Play Store or upstream copy first,
+            its signature differs.
