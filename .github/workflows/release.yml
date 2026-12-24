@@ -85,6 +85,14 @@ jobs:
           cache-read-only: false
           gradle-home-cache-cleanup: true
 
+      - name: Fix Android user home ownership
+        # sudo sdkmanager leaves ~/.config/.android root-owned, and AGP's
+        # validateSigningRelease then cannot create the debug keystore there.
+        run: |
+          sudo chown -R "$USER":"$(id -g)" "$HOME/.config" 2>/dev/null || true
+          mkdir -p "$HOME/.android"
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+
       - name: Assemble
         run: |
           chmod +x gradlew
