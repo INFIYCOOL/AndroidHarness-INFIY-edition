@@ -62,8 +62,8 @@ android {
         applicationId = "com.androidharness.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 42
-        versionName = "4.2-perf"
+        versionCode = 43
+        versionName = "4.3-infiye"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "PLAY_DISTRIBUTION", (distributionChannel == "play").toString())
         if (hasNdk) {
@@ -71,6 +71,18 @@ android {
             externalNativeBuild {
                 cmake {
                     arguments += listOf("-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON", "-DHARNESS_GPU_OUTPUT=${layout.buildDirectory.dir("generated/gpuNative").get().asFile}")
+                        // AGP builds release native code as RelWithDebInfo (-O2 plus full
+                        // DWARF). -O3 drops the debug info that made the .so files tens of
+                        // megabytes larger and speeds up the ggml/kleidi kernels.
+                    arguments += listOf(
+                        // AGP builds release native code as RelWithDebInfo: -O2 plus full
+                        // DWARF. -O3 speeds up the ggml/kleidi kernels, and stripping at
+                        // link time removes the debug info that bloated every .so.
+                        "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O3 -DNDEBUG",
+                        "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O3 -DNDEBUG",
+                        "-DCMAKE_SHARED_LINKER_FLAGS_RELWITHDEBINFO=-O3 -s",
+                        "-DCMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO=-O3 -s",
+                    )
                     // glslc ships inside the NDK but not on PATH; without this the
                     // Vulkan backend's find_program(HOST_GLSLC ... REQUIRED) fails
                     // and the whole native configure aborts.
@@ -152,6 +164,10 @@ android {
         }
     }
 
+    // Composition traces are a debugging aid; nothing in the app reads them and
+    // they cost a string per composable in the dex.
+    composeCompiler { includeSourceInformation = false }
+
     buildFeatures {
         buildConfig = true
         compose = true
@@ -166,6 +182,8 @@ android {
         jniLibs.excludes += "**/libharness_gpu_unavailable.so"
         resources {
             excludes += setOf(
+                "DebugProbesKt.bin",
+                "kotlin-tooling-metadata.json",
                 "META-INF/DEPENDENCIES", "META-INF/LICENSE", "META-INF/LICENSE.txt", "META-INF/NOTICE", "META-INF/NOTICE.txt",
                 "META-INF/LICENSE.md", "META-INF/LICENSE-notice.md", "META-INF/NOTICE.md",
             )

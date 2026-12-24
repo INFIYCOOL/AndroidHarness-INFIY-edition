@@ -42,3 +42,6 @@
 # detects their availability before using the optional implementations.
 -dontwarn com.github.luben.zstd.**
 -dontwarn org.brotli.dec.**
+
+# Lets R8 widen access for inlining and devirtualization.
+-allowaccessmodification

@@ -149,10 +149,12 @@ internal fun githubContentsUrl(repository: String, path: String, ref: String?): 
     return builder.build().toString()
 }
 
+private val prettyJson = Json { prettyPrint = true }
+
 internal fun formatGitHubJson(response: GitHubReadResponse): String {
     val formatted = runCatching {
         val compact = Json.parseToJsonElement(response.body)
-        Json { prettyPrint = true }.encodeToString(JsonElement.serializer(), compact)
+        prettyJson.encodeToString(JsonElement.serializer(), compact)
     }.getOrElse { response.body }
     val body = when {
         formatted.isBlank() -> "(empty response)"

@@ -41,6 +41,7 @@ internal fun GitHubIntegrationSection(container: AppContainer) {
     var importing by remember { mutableStateOf(false) }
     var publishing by remember { mutableStateOf<Pair<String, String>?>(null) }
     var logout by remember { mutableStateOf(false) }
+    var clientIdDraft by remember { mutableStateOf("") }
     SecureScreenEffect(container, patForm)
 
     fun open(url: String) {
@@ -72,8 +73,23 @@ internal fun GitHubIntegrationSection(container: AppContainer) {
                     enabled = !working && container.github.clientId.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
                     Text(if (state.login == null) uiContext.getString(R.string.ui_sign_in_with_github) else uiContext.getString(R.string.ui_sign_in_with_another_account))
                 }
-                if (container.github.clientId.isBlank()) Text(stringResource(R.string.settings_github_signin_unavailable),
-                    style = MaterialTheme.typography.bodySmall)
+                if (container.github.clientId.isBlank()) {
+                    Text(stringResource(R.string.settings_github_signin_unavailable),
+                        style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(clientIdDraft, onValueChange = { clientIdDraft = it },
+                        label = { Text("OAuth App client ID") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth())
+                    Button(onClick = {
+                        val value = clientIdDraft.trim()
+                        scope.launch {
+                            container.githubClientId.set(value)
+                            container.github.clientId = value
+                            message = null
+                        }
+                    }, enabled = clientIdDraft.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+                        Text("Save client ID")
+                    }
+                }
                 Row(Modifier.settingsAnchor(R.string.settings_github_allow_workflows)) {
                     Checkbox(workflow, onCheckedChange = { workflow = it })
                     Text(stringResource(R.string.settings_github_allow_workflows), modifier = Modifier.weight(1f).padding(top = 12.dp))

@@ -96,7 +96,7 @@ internal fun tokenCredential(body: JsonObject, login: String, clientId: String, 
 
 /** Credentials and the legacy toolchain token are saved atomically by the supplied store. */
 class GitHubAuth(
-    val clientId: String,
+    var clientId: String,
     private val read: () -> GitHubCredential?,
     private val write: (GitHubCredential?) -> Unit,
     private val sync: suspend () -> Unit,

@@ -48,9 +48,11 @@ object HarnessProvider {
 
     fun restoreModels(entries: List<ModelEntry>) { availableModels = entries.toList() }
 
+    private val catalogJson = Json { ignoreUnknownKeys = true }
+
     internal fun cachedModels(raw: String?, source: String?): List<ModelEntry> =
         if (source == CATALOG_SOURCE && raw != null) {
-            runCatching { Json { ignoreUnknownKeys = true }.decodeFromString<List<ModelEntry>>(raw) }
+            runCatching { catalogJson.decodeFromString<List<ModelEntry>>(raw) }
                 .getOrNull()?.takeIf { it.isNotEmpty() } ?: fallbackModels
         } else fallbackModels
 

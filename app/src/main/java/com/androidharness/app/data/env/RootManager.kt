@@ -22,7 +22,9 @@ internal data class RootState(
 )
 
 class RootManager(private val context: Context) {
-    companion object { private const val RECONNECT_INTERVAL_MS = 60_000L }
+    companion object { // Short enough that a root bind lost to a transient failure recovers within
+    // seconds, long enough that a denied prompt is not retried on every command.
+    private const val RECONNECT_INTERVAL_MS = 10_000L }
     private val installedPackages: Set<String> by lazy {
         runCatching {
             context.packageManager.getInstalledPackages(0).mapTo(mutableSetOf()) { it.packageName }

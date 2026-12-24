@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The product name is a brand, not UI copy, so it is never translated. -->
-    <string name="app_name" translatable="false">AndroidHarness</string>
+    <string name="app_name" translatable="false">Android Harness INFIY Edition</string>
 
     <!-- ================================================================
          Settings · page titles, descriptions and groups.
@@ -355,7 +355,7 @@
     <string name="settings_fallback_order_note">Your selected model runs first. These models are tried next, in order.</string>
     <string name="settings_github_copy_code_note">Copy this code and enter it on GitHub. Return here after approving access.</string>
     <string name="settings_github_copy_open">Copy code &amp; open GitHub</string>
-    <string name="settings_github_signin_unavailable">GitHub sign-in is unavailable in this build. You can use a personal access token.</string>
+    <string name="settings_github_signin_unavailable">This build has no GitHub Client ID. Paste an OAuth App client ID below, or use a personal access token.</string>
     <string name="settings_github_allow_workflows">Allow editing GitHub Actions workflows</string>
     <string name="settings_github_use_pat">Use a personal access token</string>
     <string name="settings_github_pat_scope_note">For fine-grained tokens, include the target repositories and Contents: read and write. Workflow changes also need Workflows access. Organization approval or SSO may be required.</string>

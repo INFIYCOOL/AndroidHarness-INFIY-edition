@@ -379,8 +379,15 @@ class AppContainer(val appContext: Context) {
         ),
     )
     val mcp = com.androidharness.app.tools.mcp.McpManager(appContext, linuxEnv, keys, codeGraph, configuration)
+    val githubClientId = com.androidharness.app.github.GitHubClientIdStore(appContext)
     val github = com.androidharness.app.github.GitHubAuth(BuildConfig.GITHUB_CLIENT_ID,
         keys::githubCredential, keys::putGitHubCredential, { refreshGitHubAuth() })
+    init {
+        // A client id saved from Settings wins over the one the build shipped.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
+            githubClientId.current().takeIf { it.isNotBlank() }?.let { github.clientId = it }
+        }
+    }
     fun routedProvider(): com.androidharness.app.llm.LlmProvider =
         com.androidharness.app.llm.FallbackProvider(
                 factory = ProviderFactory::create,

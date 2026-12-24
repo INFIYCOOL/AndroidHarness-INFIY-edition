@@ -251,16 +251,17 @@ class MainActivity : AppCompatActivity() {
         container.shizuku.refresh()
         container.dhizuku.refresh()
         promptShownThisResume = false
+        // A DataStore read on the main thread stalls resume; decide off the main thread.
         if (isUnlocked && lastPausedTimestamp > 0L) {
-            val settings = runCatching {
-                kotlinx.coroutines.runBlocking { container.settings.settings.first() }
-            }.getOrNull()
-            if (settings != null && settings.biometricLockEnabled) {
-                val timeoutMillis = settings.biometricLockTimeoutMinutes * 60 * 1000L
-                val elapsed = System.currentTimeMillis() - lastPausedTimestamp
-                if (elapsed >= timeoutMillis) {
-                    isUnlocked = false
-                    promptBiometricUnlock()
+            val pausedAt = lastPausedTimestamp
+            lifecycleScope.launch {
+                val settings = runCatching { container.settings.settings.first() }.getOrNull()
+                if (settings != null && settings.biometricLockEnabled) {
+                    val timeoutMillis = settings.biometricLockTimeoutMinutes * 60 * 1000L
+                    if (System.currentTimeMillis() - pausedAt >= timeoutMillis) {
+                        isUnlocked = false
+                        promptBiometricUnlock()
+                    }
                 }
             }
         }
