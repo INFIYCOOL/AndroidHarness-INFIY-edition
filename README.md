@@ -1,225 +1,193 @@
 <div align="center">
 
-<img src=".github/assets/icon.svg" alt="AndroidHarness logo" width="128">
+<img src=".github/assets/icon.svg" alt="Android Harness INFIY Edition" width="128">
 
-# AndroidHarness
+# Android Harness INFIY Edition
 
-**An AI coding agent and chat assistant that runs on your Android phone.**
+**An AI coding agent and chat assistant that runs on your Android phone — rebuilt for speed.**
 
 No PC needed. No root needed.
 
 <p>
-  <a href="https://github.com/Sanuu7/AndroidHarness/releases/latest"><img src=".github/assets/download-from-github.png" alt="Download from GitHub" height="54"></a>
-  <a href="https://play.google.com/store/apps/details?id=com.androidharness.app"><img src=".github/assets/google-play.png" alt="Get it on Google Play" height="54"></a>
-  <a href="https://buymeacoffee.com/sanuj7"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="54"></a>
-  <a href="https://discord.gg/NdC5K3XeWF"><img src=".github/assets/join-discord.png" alt="Join our Discord" height="54"></a>
+  <a href="https://github.com/INFIYCOOL/AndroidHarness-INFIY-edition/releases/latest"><img src=".github/assets/download-from-github.png" alt="Download the APK" height="54"></a>
 </p>
 
-[![Debug build](https://github.com/Sanuu7/AndroidHarness/actions/workflows/nightly.yml/badge.svg)](https://github.com/Sanuu7/AndroidHarness/actions/workflows/nightly.yml)
-[![Version](https://img.shields.io/badge/version-4.1-blue)](https://github.com/Sanuu7/AndroidHarness/releases/latest)
+[![Version](https://img.shields.io/badge/version-4.3--infiye-blue)](https://github.com/INFIYCOOL/AndroidHarness-INFIY-edition/releases/latest)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3ddc84)](https://developer.android.com/about/versions/oreo)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 </div>
 
-## About
+## Credits — read this first
 
-AndroidHarness is a native Android app, written in Kotlin with Jetpack Compose, for working on real code projects from your phone. The agent reads and edits files, runs commands in a real Linux toolchain (bash, git, python, node), pushes to GitHub, drives a browser, and shows every step in a chat you can inspect.
+**This app is [AndroidHarness](https://github.com/Sanuu7/AndroidHarness), made by [Sanuu7](https://github.com/Sanuu7).** All of the design, the agent engine, the tooling, the providers, the translations and the documentation are his work. Go star the original, and if the app is useful to you, [buy him a coffee](https://buymeacoffee.com/sanuj7) or join the [Discord](https://discord.gg/NdC5K3XeWF).
 
-The app has two sections:
+The **INFIY Edition** is an unofficial rebuild of that project by [INFIYCOOL](https://github.com/INFIYCOOL). It is the same app with a performance pass over the network stack, the Kotlin/Compose compilation, the native compute kernels and the UI threading, plus a new launcher name. It is not affiliated with, endorsed by, or supported by Sanuu7 — please report INFIY-specific problems here, and upstream problems upstream.
 
-- **Code** is the agent. It works inside a project folder with files, shell, git, tests and browser tools.
-- **Chat** is for everyday questions, research, writing and brainstorming. It uses read-only tools and can hand work over to Code when a conversation turns into a project.
+Licensed under the MIT License, as the original is. Copyright for the original work remains with its author.
 
-You can start for free with the built-in provider, which needs no account, or run models fully offline on the device.
+## What the INFIY Edition changes
 
-## Screenshots
+**4.2 — network and startup**
 
-<table>
-  <tr>
-    <td align="center" width="20%"><img src=".github/assets/showcase/01-code.jpg" alt="Code agent building an app" width="100%"><br><sub>Code agent at work</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/02-chat.jpg" alt="Chat answering a question with a rich card" width="100%"><br><sub>Chat with rich answers</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/03-providers.jpg" alt="Provider picker" width="100%"><br><sub>Switch providers</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/04-code-installation.jpg" alt="Approval card for installing Linux packages" width="100%"><br><sub>Approve before installs</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/05-code-options.jpg" alt="Code chat options menu" width="100%"><br><sub>Chat tools and modes</sub></td>
-  </tr>
-  <tr>
-    <td align="center" width="20%"><img src=".github/assets/showcase/06-settings.jpg" alt="Settings screen" width="100%"><br><sub>Settings</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/07-code-settings.jpg" alt="Coding settings" width="100%"><br><sub>Coding settings</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/08-plugins.jpg" alt="Plugin manager" width="100%"><br><sub>Plugins and skills</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/09-9router.jpg" alt="9Router local router page" width="100%"><br><sub>9Router on the phone</sub></td>
-    <td align="center" width="20%"><img src=".github/assets/showcase/10-local-models.jpg" alt="Local models page" width="100%"><br><sub>Offline local models</sub></td>
-  </tr>
-</table>
+- One process-wide OkHttp core instead of a separate client (and connection pool) per feature, so HTTP/2 connections are actually reused between requests.
+- Larger, longer-lived connection pool, HTTP/2 with HTTP/1.1 fallback, and connection-failure retry on by default.
+- Per-token disk tracing removed from the streaming hot path.
+- Baseline profile installed with the APK, so the launcher, chat surface and first request are compiled ahead of time instead of JIT-compiled on every cold start.
+
+**4.3 — compiler, native code and threading**
+
+- Native code (llama.cpp, ggml, KleidiAI) now builds with `-O3 -DNDEBUG` and is link-stripped. Android's Gradle plugin was silently using `-O2` plus full debug info.
+- R8 full mode with `-allowaccessmodification`, dex packed for startup, Compose compiler no longer emitting source information, coroutine debug probes and tooling metadata dropped from the APK.
+- `onResume` no longer blocks the main thread on a settings read for the biometric lock timeout.
+- Model catalog and GitHub tool output reuse cached `Json` instances.
+- The root service re-binds within 10 seconds of a transient failure instead of 60.
+- Launcher label is **Android Harness INFIY Edition** in every language.
+
+Everything else — features, settings, providers, tools, storage format — is unchanged.
+
+## Install
+
+1. Download `AndroidHarness-4.3-infiye-universal.apk` from [Releases](https://github.com/INFIYCOOL/AndroidHarness-INFIY-edition/releases/latest).
+2. Open it on the phone and allow installing from that app when Android asks.
+
+The APK contains all four ABIs (arm64-v8a, armeabi-v7a, x86, x86_64), minSdk 26, targetSdk 36.
+
+**Upgrading:** this build installs **over** earlier INFIY builds (`4.2-perf` and newer) without uninstalling — same package name `com.androidharness.app`, same signing key, higher version code. Chats, settings, keys and workspaces are kept.
+
+**Coming from the Play Store or upstream GitHub release?** Uninstall that copy first. It is signed with a different key, and Android refuses an update whose signature differs. Back up first: Settings → Backup & restore.
+
+## GitHub sign-in setup
+
+GitHub's device sign-in cannot start without an OAuth App **Client ID**, and this build ships without one baked in (a Client ID is per-publisher, and none is committed here). Setup takes two minutes, once:
+
+### 1. Create the OAuth App
+
+Open <https://github.com/settings/developers> → **OAuth Apps** → **New OAuth App** (or **Register a new application**) and fill the form exactly like this:
+
+| Field | Value |
+| --- | --- |
+| **Application name** | `Android Harness INFIY` (anything you will recognize) |
+| **Homepage URL** | `https://github.com` |
+| **Application description** | optional, anything |
+| **Redirect URI** | `https://github.com/login/device` |
+| **Allow wildcard matching** (checkbox next to that URI) | **leave unchecked** |
+| **Enable Device Flow** | **check it** — required |
+| **Expire user access tokens** | leave **checked** (the app refreshes tokens itself) |
+
+Then click **Register application**.
+
+About the two boxes people ask about:
+
+- **Redirect URI** is never used by device flow — the user types a code on github.com and the app polls GitHub directly. GitHub only requires a valid `https://` URL, so `https://github.com/login/device` is the safe filler. Leave any extra URI row empty or delete it.
+- **Allow wildcard matching** lets tokens be sent to every subdomain and sub-path of the redirect URI. Device flow never redirects, so it adds nothing and only widens where your tokens could go. Keep it off.
+
+### 2. Copy the Client ID
+
+On the app's page, copy **Client ID** (it looks like `Ov23li…` or `Iv1.…`). It is public — it appears in every authorization URL. Do **not** generate a client secret; this app never uses one.
+
+### 3. Paste it into the app
+
+Settings → **Integrations** → **GitHub** → paste into **OAuth App client ID** → **Save client ID**.
+
+The sign-in button turns on. Tap **Sign in with GitHub**, then enter the code it shows at <https://github.com/login/device>.
+
+### Personal access token instead
+
+If you would rather not create an OAuth App: on the same Settings → GitHub page tap **Use personal access token** and paste a token from <https://github.com/settings/tokens?type=beta> with **Contents: read and write** on the repositories you want, plus **Workflows** access if the agent should edit GitHub Actions files. Fine-grained tokens are recommended; organizations may still need approval or SSO authorization.
+
+### Baking the Client ID into your own build
+
+Put `GITHUB_CLIENT_ID=<your id>` in the git-ignored `local.properties` and build. The value lands in `BuildConfig` and the app then works on a fresh install with no setup step. A Client ID saved in Settings still wins over the compiled-in one.
+
+## First run
+
+1. Grant file access if you want it. All-files access lets the shell and file tools use real paths; without it the app stays in its own folder and asks when a task needs your files.
+2. Pick a model: the built-in keyless provider works without an account, add a cloud API key in Settings, or download a GGUF model in Settings → Local models.
+3. Optional but recommended for shell work: install [Shizuku](https://github.com/RikkaApps/Shizuku), pair Wireless ADB in Settings → Terminal & device, or install the built-in Linux environment. Rooted devices can enable direct root on the same page.
+
+Then open a workspace and ask for a change, or open Chat for anything that does not need a project. `/doctor` tests every tool family.
 
 ## Highlights
 
-- **A real coding agent.** File edits, shell, git, tests, browser control and subagents. Every tool call gets a card you can open to see exactly what happened.
-- **An assistant everywhere.** Make AndroidHarness your phone's digital assistant and ask about any screen without leaving the app you are in. Models that cannot see pictures can read the text inside them on the phone.
-- **Goals that finish the job.** `/goal` keeps the agent working turn after turn until a separate check agrees the task is done, with parts, a budget and a Resume that keeps its progress.
-- **A real shell.** Commands run through Shizuku, Wireless ADB pairing, optional root, a Termux-based Linux toolchain, or a toybox fallback. A shell policy and a secret redactor sit on top.
-- **Free to start.** The built-in keyless provider works without sign-up, and local GGUF models run offline. Cloud API keys and ChatGPT accounts are optional.
-- **Free speech.** Edge speech is built in with no key, more than 300 Microsoft voices and a sample for each. Groq, OpenAI, ElevenLabs, Deepgram, Cartesia and AssemblyAI can listen, speak or both.
-- **Many providers.** Anthropic, Google Gemini, ChatGPT accounts, any OpenAI-compatible endpoint, and fallback chains that switch models when one fails.
-- **Research that reads.** Turn on any of twelve search providers; the agent picks one, falls through failures, reads the top pages and returns passages. Shaky statements can be flagged, and a question can be re-run deeper.
-- **Plugins, skills and MCP.** Install plugins from npm, GitHub, Claude marketplaces, archives or a folder on the phone, and the agent can manage them when you ask. Plugin commands, binaries and language servers run like Claude Code, and MCP servers connect over stdio or HTTP.
-- **Built for long runs.** A foreground service, resume cards, a saved message queue and optional auto-continue keep work safe when the screen turns off or the connection drops.
-- **Safe by default.** The agent stays inside the workspace, sensitive actions ask for approval, phone control is approved once per chat while destructive changes ask every time, and every change can be reviewed as a diff and undone.
-- **21 languages.** Switch the app language at any time without a restart.
+- **A real coding agent.** File edits, shell, git, tests, browser control and subagents, with a card for every tool call showing exactly what happened.
+- **An assistant everywhere.** Use it as the phone's digital assistant and ask about any screen without leaving the app you are in.
+- **Goals that finish the job.** `/goal` keeps the agent working until a separate check agrees the task is done.
+- **A real shell.** Shizuku, Wireless ADB, optional root, a Termux-based Linux toolchain or a toybox fallback, behind a shell policy and a secret redactor.
+- **Free to start.** The built-in keyless provider needs no sign-up and local GGUF models run offline.
+- **Many providers.** Anthropic, Gemini, ChatGPT accounts, any OpenAI-compatible endpoint, and fallback chains that switch models when one fails.
+- **Plugins, skills and MCP.** Install from npm, GitHub, marketplaces, archives or a folder, and connect MCP servers over stdio or HTTP.
+- **Built for long runs.** Foreground service, resume cards, a saved message queue and optional auto-continue.
+- **Safe by default.** The agent stays inside the workspace, sensitive actions ask first, and every change can be reviewed as a diff and undone.
+- **21 languages**, switchable at any time without a restart.
 
-## What's new in 4.1
-
-- **Your assistant over any app.** Set AndroidHarness as your digital assistant and ask about what is on screen, by voice or typing, without leaving the app you are in. Models that cannot see images can now read the text inside pictures on the phone.
-- **Goals that keep going.** `/goal` turns a task into a loop that keeps taking turns until a separate check agrees it is done, with a turn limit, an optional check command, a budget, named parts, a per-turn change summary and a Resume that keeps its progress. If the provider's quota runs out, the goal waits for it to reset and goes on by itself. Keep improving can push past done.
-- **Backups and setup rebuilt.** Backup & restore streams one file, lets you pick chats, and now carries images and usage stats. Setup is a page-by-page flow that can restore chats and settings, and file access is optional.
-- **Memory you can shape.** Folders with colors, trigger words, trigger-only memories, multi-select move and delete, and a zoomable map of how memories connect.
-- **Exa joins search.** Exa searches by meaning instead of keywords and can return full page text, alongside the ten existing providers.
-- **A calmer chat.** A floating task pill, a slash menu docked on the composer that follows the cursor, editing a sent message's photos and files, background browser screenshots, and per-item trust for workspace tools.
-
-See [CHANGELOG.md](CHANGELOG.md) for the full release notes.
-
-## Getting started
-
-1. Install the app from [Google Play](https://play.google.com/store/apps/details?id=com.androidharness.app) or [GitHub Releases](https://github.com/Sanuu7/AndroidHarness/releases/latest), or build it from source.
-2. Grant file access if you want it. All files access lets the shell and file tools use real paths; without it the app works in its own folder and asks when a task needs your files.
-3. Pick a model. Use the built-in keyless provider, add an API key in Settings, or download a model in Settings → Local models.
-4. Recommended: install [Shizuku](https://github.com/RikkaApps/Shizuku), pair Wireless ADB in Settings → Terminal & device, or install the Linux environment from inside the app. This lets shell commands run with proper permissions. Rooted devices can also turn on direct root there.
-
-Then open a workspace and ask for a change, or open Chat for anything that does not need a project. If something feels off, run `/doctor` to test every tool family.
-
-## Features
-
-A short tour of what the app can do. The complete list, with every detail, is in [FEATURES.md](FEATURES.md).
-
-**Code**
-- Streaming chat with thinking blocks, tool cards, diffs and verification cards that list every build or test that ran.
-- A workspace is one folder, and a project groups workspaces for chats that need several, each editable or read only.
-- Plan mode, dual planning (plan on one model, execute on another), subagents and a persistent message queue that can hold send to choose when a queued message is read.
-- Goals that keep working across turns until a separate check agrees the task is done, with parts, a turn limit, a check command, a budget and Keep improving.
-- Approve phone control once per chat, set reminders, alarms and timers, and schedule a message from the chat itself.
-- Scheduled automations that run prompts daily, hourly or on demand.
-
-**Chat**
-- Web research across twelve providers, with the top pages read for passages, cited sources, claim checks and adjustable depth.
-- Reminders, alarms and timers, photo paste, a single attachment tray and a full-screen gallery.
-- Personal Chat agents with their own instructions, model, tools and knowledge files.
-- Rich answers with tables, charts, diagrams, images and interactive previews.
-- Shared memory with Code, saved answers and voice input and output.
-
-**Assistant**
-- Ask about any screen from the phone's assistant gesture, over other apps, by voice or typing, with screen text sent only when the question is about it.
-- Read text in images on the phone for models that cannot see pictures.
-
-**Files, editor and Git**
-- File manager, tabbed code editor with syntax highlighting, search and replace, and offline language tools.
-- Side-by-side diff viewer, per-chat change tracking with undo, and a Build & Test dashboard.
-- GitHub sign-in, repository import, commit and push, and pull requests from the app.
-- SSH workspaces and FTP or SFTP sync.
-
-**Models**
-- Built-in free provider, ChatGPT accounts, Anthropic, Gemini and any OpenAI-compatible API.
-- Up to 20 rotating API keys per provider, proxies, custom headers, key testing and fallback chains.
-- Voice providers for listening and speaking, including free Edge speech with more than 300 voices.
-- On-device GGUF models with optional GPU acceleration, plus 9Router as a local model router.
-
-**Personalization**
-- Custom color palettes, a background canvas, experimental glass effects and haptic feedback.
-- Expressive settings in named sections, custom settings sections you build yourself, and motion blur on long lists.
-- Phone and desktop layouts with keyboard shortcuts.
+The complete feature reference is in [FEATURES.md](FEATURES.md).
 
 ## Shell access
 
-Commands always run in the strongest environment the device allows.
+Commands run in the strongest environment the device allows.
 
 | Command target | Runs as | Environment |
 | --- | --- | --- |
-| Privileged commands | shell uid via Shizuku | system access, like adb shell |
-| Privileged commands, no Shizuku | shell uid (2000) via Wireless ADB | system access, like adb shell |
+| Privileged commands | shell uid via Shizuku | system access, like `adb shell` |
+| Privileged commands, no Shizuku | shell uid (2000) via Wireless ADB | system access, like `adb shell` |
 | Explicit root requests | UID 0 via the verified root service | full device access, when root is enabled |
 | Workspace commands | app uid | Linux toolchain with bash, git, python and node |
 | Fallback | app uid | toybox sh when nothing else is installed |
 
-Root is always optional and opt-in. More detail is in [FEATURES.md](FEATURES.md#terminal-and-shells).
-
-## FAQ
-
-**Do I need a PC?**
-No. Editing, shell, git, GitHub, SSH, the models, and even building and signing APKs all happen on the phone.
-
-**Do I need an API key?**
-No. The built-in provider offers free models without an account, and local models run offline. Keys are only needed for cloud providers.
-
-**Do I need root?**
-No. Shizuku or the built-in Wireless ADB pairing gives shell-level access without unlocking the bootloader. Root is supported if you have it.
-
-**Does it work offline?**
-Local models do, once downloaded. Web search, page reading and GitHub need a connection.
-
-**Which languages are supported?**
-English, Simplified Chinese, Traditional Chinese, Russian, Arabic, Persian, Brazilian Portuguese, German, Spanish, Japanese, Indonesian, Sinhala, Vietnamese, Turkish, Malay, Thai, French, Hindi, Korean, Tamil, Bengali and Filipino.
-
-**Where do my chats and keys go?**
-Chat traffic goes only to the provider you choose. Credentials are stored encrypted on the device, and secrets are redacted before they reach a model. Settings backups include API keys only if you ask, and ChatGPT sign-ins are never included.
-
-**Can it damage my files?**
-The agent is limited to the workspace, every write shows up as a diff, and changes can be rewound or undone.
-
-**Which devices are supported?**
-Android 8.0 and newer. Local models need a compatible 64-bit device.
+Root is optional and opt-in. When a root service is live it is preferred over Shizuku and over Device Owner, and it now re-binds within ten seconds of a dropped grant instead of waiting a minute.
 
 ## Build from source
 
-You need JDK 17 and the Android SDK.
+Requirements: **JDK 21**, Android SDK with **platform 37**, **build-tools 37.0.0**, **NDK 27.2.12479018** and **CMake 3.22.1**.
 
 ```bash
-./gradlew :app:assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+export JAVA_HOME=/path/to/jdk-21
+export ANDROID_HOME=/path/to/android-sdk
+./gradlew :app:assembleRelease
+# app/build/outputs/apk/release/app-release.apk
 ```
 
-Run the unit tests:
+Notes for this fork:
 
-```bash
-./gradlew :app:testDebugUnitTest
-```
+- The native build needs `glslc`, which ships inside the NDK. `app/build.gradle.kts` passes `-DHOST_GLSLC=<ndk>/shader-tools/<host>/glslc` automatically; without it CMake's `find_program(HOST_GLSLC ... REQUIRED)` aborts the configure.
+- Release builds are signed with the keystore in `signing-keys/`. Replace it with your own for a public build — and keep it, because Android will not install an update signed with a different key.
+- Release native code is compiled with `-O3 -DNDEBUG` and link-stripped via the `CMAKE_*_FLAGS_RELWITHDEBINFO` overrides in `app/build.gradle.kts`.
+- `lint { checkReleaseBuilds = false }` is set because AGP 9's `lintVitalAnalyzeRelease` crashes on one of the Kotlin sources; run `./gradlew :app:lintDebug` for lint.
+- Unit tests: `./gradlew :app:testDebugUnitTest`.
 
-Debug APKs are also built on every push to `main` and nightly in the Actions tab. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full setup.
+A full `:app:assembleRelease` takes roughly 20 minutes on a cold machine because four ABIs of llama.cpp are compiled.
 
-## GitHub setup
+## Troubleshooting
 
-In Settings → GitHub, choose **Sign in with GitHub** or **Use a personal access token**.
+**GitHub says sign-in is not available.** The build has no Client ID. Do the three steps in [GitHub sign-in setup](#github-sign-in-setup), or use a personal access token.
 
-- Device sign-in shows a code that you enter on GitHub in your browser.
-- Only enable workflow access if you need to edit GitHub Actions files.
-- Fine-grained tokens need the target repositories and **Contents: read and write**. Editing workflows also needs **Workflows** access.
-- Organizations may require approval or SSO authorization.
+**GitHub says `device_flow_disabled`.** Tick **Enable Device Flow** on the OAuth App page and save.
 
-Importing a repository needs the Linux environment. Clones go into private app storage, so broad storage permission is not required. Pushes never force-push, and each pushed commit is checked against the remote branch.
+**Sign-in code expired.** Codes last about 15 minutes. Tap sign-in again for a fresh one.
 
-If a push automation fails, open its history to see the real cause. Common ones are the wrong workspace, missing Git, an SSH remote, missing token permissions, newer commits on the remote, or branch protection. A failed push can be retried with **Push existing commits**.
+**Android refuses to install the APK.** An older copy signed with a different key is installed (the Play Store build, or upstream's release). Uninstall it, back up first.
 
-<details>
-<summary>Building with your own OAuth app</summary>
+**Root is not used even though the phone is rooted.** Grant root once in Settings → Terminal & device, then check the tier shown there. Root is only used when a root service is bound; Shizuku or Wireless ADB is used otherwise.
 
-Register a [GitHub OAuth app](https://github.com/settings/developers), turn on **Enable Device Flow**, and set `GITHUB_CLIENT_ID` in the ignored `local.properties` file. Local debug and release builds include that value. The Client ID is not stored in the repository source, docs or public workflows, and no client secret or auth server is used. Builds without it still support token login. Keep a token as a backup, since GitHub rate limits Device Flow for shared OAuth apps.
+**Local model is slow.** Check that the model fits in RAM and that GPU acceleration is enabled in Settings → Local models. The INFIY build compiles the kernels at `-O3`, so a slow model is usually a model-too-big problem, not a build problem.
 
-</details>
+**A push fails.** Open the automation's history for the real cause: wrong workspace, missing git, an SSH remote, missing token permissions, newer commits on the remote, or branch protection.
 
 ## Documentation
 
-- [FEATURES.md](FEATURES.md): the complete feature reference
+- [FEATURES.md](FEATURES.md) — complete feature reference
 - [Configuration guide](docs/configuration/README.md) and [JSON Schema](docs/harness.schema.json) for `harness.json`
 - [Plugin guide](docs/configuration/plugin-manager.md)
-- [Developer repo wiki](https://github.com/Sanuu7/AndroidHarness/tree/main/repowiki): architecture of the agent engine, tools, providers, MCP and workspaces
-- [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md)
+- [Upstream repo wiki](https://github.com/Sanuu7/AndroidHarness/tree/main/repowiki) — architecture of the agent engine, tools, providers, MCP and workspaces
+- [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md)
 
-## Contributing
+## Credits and acknowledgements
 
-Bug reports, fixes, tests and documentation are all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and use the issue forms for bugs and feature requests. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Translations are handled on [POEditor](https://poeditor.com/join/project/ZPbHNa9WWc).
+- **[Sanuu7](https://github.com/Sanuu7) — creator of [AndroidHarness](https://github.com/Sanuu7/AndroidHarness)**, the app this edition is built from. Design, code and documentation are his.
+- [INFIYCOOL](https://github.com/INFIYCOOL) — the INFIY Edition performance pass, rename and release packaging.
 
-## Acknowledgements
-
-AndroidHarness takes ideas and design inspiration from these open source projects:
-
+AndroidHarness in turn takes ideas and design inspiration from:
 [Hermes Agent](https://github.com/NousResearch/hermes-agent),
 [Aider](https://github.com/Aider-AI/aider),
 [pi (ohmypi)](https://github.com/earendil-works/pi),
@@ -238,4 +206,4 @@ AndroidHarness takes ideas and design inspiration from these open source project
 
 ## License
 
-Released under the [MIT License](LICENSE).
+MIT, as the original. See [LICENSE](LICENSE). Original copyright belongs to the AndroidHarness author.
