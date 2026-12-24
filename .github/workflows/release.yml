@@ -51,8 +51,7 @@ jobs:
         # use are removed first.
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk \
-            /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost \
-            "$AGENT_TOOLSDIRECTORY" 2>/dev/null || true
+            /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost 2>/dev/null || true
           df -h / | tail -1
 
       - name: Set up JDK 21
@@ -61,18 +60,21 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install SDK packages
+        # The runner image already ships the SDK and sdkmanager; the setup-android
+        # action's own licence step exits 1 on this image, so the packages are
+        # installed here directly.
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install \
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          yes | sudo sdkmanager --licenses > /dev/null 2>&1 || true
+          sudo sdkmanager --install \
             "platform-tools" \
             "platforms;android-37.0" \
             "build-tools;37.0.0" \
             "ndk;27.2.12479018" \
             "cmake;3.22.1"
+          ls "$ANDROID_HOME/ndk" "$ANDROID_HOME/cmake"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
