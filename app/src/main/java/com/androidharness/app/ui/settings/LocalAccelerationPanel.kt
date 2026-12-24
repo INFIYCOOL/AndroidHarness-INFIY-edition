@@ -1,6 +1,7 @@
 package com.androidharness.app.ui.settings
 
 import androidx.compose.foundation.layout.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -17,7 +18,7 @@ import com.androidharness.app.ui.common.TextButton
 internal fun LocalGpuInformation(manager: LocalModelManager) {
     val uri = LocalUriHandler.current
     var device by remember { mutableStateOf("") }
-    val support by manager.gpuSupport.state.collectAsState()
+    val support by manager.gpuSupport.state.collectAsStateWithLifecycle()
     LaunchedEffect(support.phase) { device = manager.gpuDevice() }
     Text(stringResource(R.string.local_gpu_scope), style = MaterialTheme.typography.bodySmall)
     Text(if (device.isNotBlank()) stringResource(R.string.local_gpu_detected, device) else stringResource(R.string.local_gpu_unavailable),
@@ -29,7 +30,7 @@ internal fun LocalGpuInformation(manager: LocalModelManager) {
 @Composable
 internal fun LocalBackendPicker(manager: LocalModelManager, selected: LocalBackend, enabled: Boolean, onSelect: (LocalBackend) -> Unit) {
     var available by remember { mutableStateOf(false) }
-    val support by manager.gpuSupport.state.collectAsState()
+    val support by manager.gpuSupport.state.collectAsStateWithLifecycle()
     LaunchedEffect(support.phase) { available = manager.gpuDevice().isNotBlank() }
     Text(stringResource(R.string.local_gpu_processor), style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

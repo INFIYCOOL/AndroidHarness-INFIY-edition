@@ -22,3 +22,15 @@ Lcom/androidharness/app/agent/RunManager;
 Lcom/androidharness/app/agent/AgentEngine;
 Lcom/androidharness/app/llm/ProviderFactory;
 Lcom/androidharness/app/net/NetHttp;
+# Chat surface: the view model, the streaming row and the decorative motion.
+Lcom/androidharness/app/ui/chat/ChatViewModel;
+Lcom/androidharness/app/ui/chat/components/ChatTurnIntroKt;
+Lcom/androidharness/app/ui/theme/MotionBlurKt;
+Lcom/androidharness/app/ui/theme/MotionBlurEngine;
+# Settings, opened from the first screen and heavy on Compose rows.
+Lcom/androidharness/app/ui/settings/SettingsScreenKt;
+Lcom/androidharness/app/ui/settings/SettingsHomeKt;
+# Model catalog and provider plumbing touched on the first send.
+Lcom/androidharness/app/llm/ModelsDev;
+Lcom/androidharness/app/llm/HarnessProvider;
+Lcom/androidharness/app/data/db/AppDatabase_Impl$Companion;

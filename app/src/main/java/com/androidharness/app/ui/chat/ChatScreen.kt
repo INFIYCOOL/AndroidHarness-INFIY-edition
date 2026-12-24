@@ -1591,7 +1591,7 @@ private fun ChatScreenContent(
             val headerModel = com.androidharness.app.core.ChatExperience.modelLabel(currentModel)
             val modelEntry = state.catalogs[currentProvider?.id].orEmpty().firstOrNull { it.id == currentModel }
                 ?: com.androidharness.app.llm.ModelEntry(currentModel.orEmpty())
-            val reasoningRevision by com.androidharness.app.llm.ModelsDev.revision.collectAsState()
+            val reasoningRevision by com.androidharness.app.llm.ModelsDev.revision.collectAsStateWithLifecycle()
             val thinking = remember(currentModel, currentProvider, modelEntry, state.thinkingLevel, state.maxOutputTokens, reasoningRevision, state.reasoningConfigs, state.customThinkingLevels) {
                 currentProvider?.let { com.androidharness.app.llm.RequestOptions(thinking = state.thinkingLevel, maxOutputTokens = state.maxOutputTokens,
                     customReasoning = state.reasoningConfigs, customThinkingLevels = state.customThinkingLevels)

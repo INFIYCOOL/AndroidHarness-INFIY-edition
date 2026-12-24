@@ -17,6 +17,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.animation.AnimatedContent
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -758,12 +759,12 @@ private fun WebPageView(
     val controlActiveFlow = remember(browserController) {
         browserController?.isAgentControlling ?: kotlinx.coroutines.flow.MutableStateFlow(false)
     }
-    val trackedAgentControlling by controlActiveFlow.collectAsState()
+    val trackedAgentControlling by controlActiveFlow.collectAsStateWithLifecycle()
     val agentControlling = agentActivity?.let { it.status == "In progress" || it.status == "Waiting" } ?: trackedAgentControlling
     val trackFlow = remember(browserController) {
         browserController?.actionTrack ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList())
     }
-    val agentTracks by trackFlow.collectAsState()
+    val agentTracks by trackFlow.collectAsStateWithLifecycle()
 
     val isWorkspaceHtml: (String) -> Boolean = { t ->
         com.androidharness.app.browser.BrowserToolActivity.workspacePath(t, workspace?.shellRoot?.absolutePath) != null

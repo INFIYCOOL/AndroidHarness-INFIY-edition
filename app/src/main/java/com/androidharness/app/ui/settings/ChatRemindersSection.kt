@@ -3,6 +3,7 @@ package com.androidharness.app.ui.settings
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.clickable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,7 +50,7 @@ internal fun ChatRemindersSection(enabled: Boolean, reminders: ReminderManager, 
         exact = reminders.exactTiming()
         notificationsAllowed = reminders.notificationsAllowed()
     }
-    val all by reminders.store.reminders.collectAsState()
+    val all by reminders.store.reminders.collectAsStateWithLifecycle()
     if (all == null) LaunchedOnce { reminders.store.all() }
     val upcoming = all.orEmpty().filter { it.pending }.sortedBy { it.at }
 

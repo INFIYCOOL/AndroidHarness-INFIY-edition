@@ -380,7 +380,7 @@ private fun Facts(trace: DebugTrace, chatTitle: String?) {
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Fact(stringResource(R.string.debug_console_fact_duration), shortDuration(trace.durationMs))
         Fact(stringResource(R.string.debug_console_fact_started),
-            SimpleDateFormat("MMM d, HH:mm:ss", Locale.getDefault()).format(Date(trace.startedAt)))
+            DETAIL_TIME.get()!!.format(Date(trace.startedAt)))
         if (trace.model.isNotBlank()) Fact(stringResource(R.string.debug_console_fact_model), trace.model)
         if (trace.protocol.isNotBlank()) Fact(stringResource(R.string.debug_console_fact_protocol), trace.protocol)
         Fact(stringResource(R.string.debug_console_fact_attempt), trace.attempt.toString())
@@ -674,4 +674,8 @@ private fun copyText(context: Context, text: String) {
     runCatching { clipboard.setPrimaryClip(ClipData.newPlainText("Provider request", text.take(400_000))) }
         .onSuccess { Toast.makeText(context, R.string.debug_console_copied, Toast.LENGTH_SHORT).show() }
         .onFailure { Toast.makeText(context, context.getString(R.string.ui_failed, it.javaClass.simpleName), Toast.LENGTH_LONG).show() }
+}
+
+private val DETAIL_TIME = object : ThreadLocal<SimpleDateFormat>() {
+    override fun initialValue() = SimpleDateFormat("MMM d, HH:mm:ss", Locale.getDefault())
 }

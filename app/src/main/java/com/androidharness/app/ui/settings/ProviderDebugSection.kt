@@ -623,7 +623,7 @@ private fun traceMeta(trace: DebugTrace): String {
 }
 
 internal fun clockTime(epochMillis: Long): String =
-    SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(epochMillis))
+    PROVIDER_LOG_TIME.get()!!.format(Date(epochMillis))
 
 /** Milliseconds stay exact below a second, where they tell a cache hit from a slow start. */
 internal fun shortDuration(ms: Long): String =
@@ -685,3 +685,8 @@ private fun shareExport(context: Context, scope: kotlinx.coroutines.CoroutineSco
 /** Shares one trace as text; the detail sheet uses it. */
 internal fun shareTraceText(context: Context, scope: kotlinx.coroutines.CoroutineScope, text: String) =
     shareExport(context, scope, text, ExportFormat.TEXT)
+
+// A log row must not allocate a formatter (locale lookup plus a Date) while scrolling.
+private val PROVIDER_LOG_TIME = object : ThreadLocal<SimpleDateFormat>() {
+    override fun initialValue() = SimpleDateFormat("HH:mm:ss", Locale.US)
+}

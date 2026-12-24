@@ -2,6 +2,7 @@ package com.androidharness.app.ui.settings
 
 import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedVisibility
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -69,7 +70,7 @@ private enum class StorageView { CATEGORIES, LARGEST, NOT_MEASURED }
 internal fun StorageSection(container: AppContainer) {
     val uiContext = LocalContext.current
     val scope = rememberCoroutineScope()
-    val inventory by container.storage.last.collectAsState()
+    val inventory by container.storage.last.collectAsStateWithLifecycle()
     var scanJob by remember { mutableStateOf<Job?>(null) }
     var progress by remember { mutableStateOf<StorageProgress?>(null) }
     var stopped by remember { mutableStateOf(false) }
