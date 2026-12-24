@@ -132,8 +132,8 @@ class AppContainer(val appContext: Context) {
         }
     }
     private val configurationRevision = kotlinx.coroutines.flow.MutableStateFlow(0L)
-    val pluginManager = com.androidharness.app.plugins.PluginManager(appContext, configurationRevision,
-        com.androidharness.app.plugins.PluginDownloads(githubToken = { github.accessToken() })) { pluginRuntime }
+    val pluginManager by lazy { com.androidharness.app.plugins.PluginManager(appContext, configurationRevision,
+        com.androidharness.app.plugins.PluginDownloads(githubToken = { github.accessToken() })) { pluginRuntime } }
     private val pluginRuntime by lazy {
         object : com.androidharness.app.plugins.PluginRuntime {
             override val ready get() = linuxEnv.isReady
@@ -173,7 +173,7 @@ class AppContainer(val appContext: Context) {
         java.io.File(appContext.noBackupFilesDir, "editor-drafts"), editorScope)
     internal val editorTabs = com.androidharness.app.ui.files.EditorTabsStore(
         java.io.File(appContext.noBackupFilesDir, "editor-tabs"), editorScope)
-    val localModels = com.androidharness.app.local.LocalModelManager(appContext)
+    val localModels by lazy { com.androidharness.app.local.LocalModelManager(appContext) }
     val chatGpt = com.androidharness.app.chatgpt.ChatGptAccounts(keys::chatGptCredentials, keys::putChatGptCredentials,
         onConnected = { config ->
             settings.setActiveSelection(config.id, config.model)
@@ -251,7 +251,7 @@ class AppContainer(val appContext: Context) {
     val deviceAccess = com.androidharness.app.data.env.DeviceAccessManager(appContext, shizuku, linuxEnv,
         projectForSession = { sessions.session(it)?.projectId }, dhizuku = dhizuku)
     val shellRouter = com.androidharness.app.data.env.ShellTierRouter(appContext, shizuku, linuxEnv, deviceAccess)
-    val codeGraph = com.androidharness.app.data.env.CodeGraphManager(linuxEnv, shellRouter)
+    val codeGraph by lazy { com.androidharness.app.data.env.CodeGraphManager(linuxEnv, shellRouter) }
     private val deployScope = kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     init {
@@ -378,7 +378,7 @@ class AppContainer(val appContext: Context) {
             manager = { automation },
         ),
     )
-    val mcp = com.androidharness.app.tools.mcp.McpManager(appContext, linuxEnv, keys, codeGraph, configuration)
+    val mcp by lazy { com.androidharness.app.tools.mcp.McpManager(appContext, linuxEnv, keys, codeGraph, configuration) }
     val githubClientId = com.androidharness.app.github.GitHubClientIdStore(appContext)
     val github = com.androidharness.app.github.GitHubAuth(BuildConfig.GITHUB_CLIENT_ID,
         keys::githubCredential, keys::putGitHubCredential, { refreshGitHubAuth() })
@@ -483,7 +483,7 @@ class AppContainer(val appContext: Context) {
     val projectDeletion = com.androidharness.app.workspace.ProjectDeletion(this)
     internal var telegram = com.androidharness.app.telegram.TelegramManager(this)
     val interactiveTerminal = com.androidharness.app.terminal.InteractiveTerminalManager(linuxEnv, runManager)
-    val terminal = com.androidharness.app.data.TerminalManager(appContext, linuxEnv, shizuku, runManager, shellRouter, interactiveTerminal)
+    val terminal by lazy { com.androidharness.app.data.TerminalManager(appContext, linuxEnv, shizuku, runManager, shellRouter, interactiveTerminal) }
     val storage = com.androidharness.app.data.storage.StorageManager(this)
     val projectChecks = com.androidharness.app.data.ProjectCheckStore(appContext, terminal)
 

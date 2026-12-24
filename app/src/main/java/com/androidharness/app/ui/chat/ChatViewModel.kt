@@ -1,5 +1,6 @@
 package com.androidharness.app.ui.chat
 
+import androidx.compose.runtime.Immutable
 import com.androidharness.app.data.SteeringMode
 import com.androidharness.app.R
 import android.net.Uri
@@ -84,6 +85,7 @@ enum class ModelSelectionTarget {
     EXECUTION,
 }
 
+@Immutable
 data class ChatUiState(
     val sessionId: String? = null,
     val sessionTitle: String = "New chat",

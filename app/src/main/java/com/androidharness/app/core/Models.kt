@@ -1,5 +1,6 @@
 package com.androidharness.app.core
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 enum class Role { SYSTEM, USER, ASSISTANT, TOOL }
@@ -52,6 +53,7 @@ data class ImageData(
  * Provider-neutral chat message. Tool calls made by the assistant live on the
  * ASSISTANT message; tool results are separate TOOL messages keyed by [toolCallId].
  */
+@Immutable
 data class ChatMessage(
     val role: Role,
     val text: String = "",
