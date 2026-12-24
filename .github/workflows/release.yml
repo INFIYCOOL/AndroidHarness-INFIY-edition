@@ -67,8 +67,11 @@ jobs:
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
-          yes | sudo sdkmanager --licenses > /dev/null 2>&1 || true
-          sudo sdkmanager --install \
+          # sdkmanager is not on PATH on this image.
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1)
+          echo "using $SDKM"
+          yes | sudo -E "$SDKM" --licenses > /dev/null 2>&1 || true
+          sudo -E "$SDKM" --install \
             "platform-tools" \
             "platforms;android-37.0" \
             "build-tools;37.0.0" \
